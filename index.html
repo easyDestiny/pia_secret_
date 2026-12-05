@@ -282,6 +282,9 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
 .jok.up .rod.b{transform:translateY(calc(-1*var(--h)))}
 @media(max-width:700px){.card.jok{position:static}}
 @media(prefers-reduced-motion:reduce){.jok .mount,.jok .rod.b{transition:none}}
+.lhs2 p{margin:0;padding:14px 0;border-top:1px solid var(--line)}
+.lhs2 b{font:italic 400 24px/1 "Bodoni Moda",serif;margin-right:14px;color:var(--ink)}
+.lhs2 .s b{color:var(--rose)}
 </style>
 </head>
 <body>
@@ -351,7 +354,7 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
 <hr class="rule">
 <section id="lhs">
   <h2><span class="foil glitch" data-text="Avvertenze">Avvertenze</span></h2><p class="sub">L / H / S</p>
-  <div class="lhs"><div class="col l"><h3><b>L</b>좋아하는 것</h3><ul><li>인간들</li><li>어머니가 부르던 이름</li><li>절 마당의 연등</li><li>손잡기</li></ul></div><div class="col h"><h3><b>H</b>싫어하는 것</h3><ul><li>순혈</li><li>가문의 연회</li><li>제 몸에 흐르는 아버지의 피</li></ul></div><div class="col s"><h3><b>S</b>무서워하는 것</h3><ul><li>피</li><li>거울. 반쪽이라 흐릿하게만 비치는 것만 같다고.</li><li>다시 혼자 남는 것</li></ul></div></div>
+  <div class="lhs2"><p><b>L</b>불경 / 계획 / 무용 / 독초</p><p><b>H</b>순혈 / 아버지의 피 / 가문의 연회</p><p class="s"><b>S</b>피 / 거울. 반쪽이라 흐릿하게만 비치는 것만 같다고. / 다시 혼자 남는 것</p></div>
 </section>
 
 <hr class="rule">
@@ -359,7 +362,7 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
   <h2><span class="foil glitch" data-text="Note">Note</span></h2><p class="sub">비밀 특징과 소지품</p>
   <ul class="feats"><li>6월 21일생, 하지. 일 년 중 해가 가장 긴 날에 태어났다. 반은 사람이라 햇빛에 아주 죽지는 않는다.</li><li>혈액형 O형.</li><li>은단은 어머니가 처음 쥐여 주었다. "피 대신 이걸 물고 있으렴. 비린내가 나서 다른 이들은 모를거야."</li><li>불교는 어머니가 다니던 절에서 배웠다. 계율은 피를 피하려고 댄 핑계로 시작했다.</li><li>제대로 된 이름을 불러 준 사람은 어머니뿐이었다. 긴 이름은 가문이 그를 비웃으려 하나씩 얹은 것이며, 네 이름이 모두 여자 이름인 것도 가문의 조롱이다. 기억나는 것은 "Pi···." 그 뿐. 그래서 그것만이 제 이름이라 생각한다.</li><li>그가 염불을 멈추지 못하는 건, 멈추면 어머니의 목소리가 희미해질까 봐서다.</li><li>흑막. 흑조가 '모두의 환생을 막기 위해, 연옥을 없애자'고 제안했을 때, 그는 망설임 없이 고개를 끄덕였다.</li></ul>
   <h3 class="sub" style="margin-top:28px">소지품</h3>
-  <ul class="items"><li><b>은반지</b><span>어머니의 유품. 은이라 순혈은 만지지 못하지만, 반쪽인 그는 낄 수 있다.</span></li></ul>
+  <ul class="items"><li><b>+ 은반지</b><span>어머니의 유품. 은이라 순혈은 만지지 못하지만, 반쪽인 그는 낄 수 있다.</span></li></ul>
 </section>
 
 <hr class="rule">
@@ -501,7 +504,7 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
   const zap=()=>{const vis=gl.filter(x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});const pool=vis.length?vis:gl;const el=pool[Math.floor(Math.random()*pool.length)];el.classList.remove('zap');void el.offsetWidth;el.classList.add('zap');setTimeout(()=>el.classList.remove('zap'),450)};
   if(!still){setInterval(zap,900);zap()}
   if(!still&&'IntersectionObserver' in window){
-    const sel='main h2, main p.sub, main .lookgrid>div, main .trait, main .lhs .col, main .feats li, main .items li, main .sumlbl, main .summary, main .story>p, main .story .sep, main .pair, main .auto, main .who, main .rel p, main .illname, main .story p';
+    const sel='main h2, main p.sub, main .lookgrid>div, main .trait, main .lhs2 p, main .feats li, main .items li, main .sumlbl, main .summary, main .story>p, main .story .sep, main .pair, main .auto, main .who, main .rel p, main .illname, main .story p';
     const els=[...document.querySelectorAll(sel)];els.forEach(el=>el.classList.add('rv'));
     const io=new IntersectionObserver(ents=>{let i=0;ents.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;const d=Math.min(i++,6)*110;el.style.transitionDelay=d+'ms';el.classList.add('in');io.unobserve(el);const g=el.querySelector('.glitch')||(el.classList.contains('glitch')?el:null);if(g)setTimeout(()=>{g.classList.remove('zap');void g.offsetWidth;g.classList.add('zap');setTimeout(()=>g.classList.remove('zap'),450)},d+250)})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
     setTimeout(()=>els.forEach(el=>io.observe(el)),1700);
