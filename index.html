@@ -206,8 +206,10 @@ body.locked{overflow:hidden}
 #ecg .inv{top:50%;transform:translateY(-50%)}
 #ecg .vo{top:22%}
 #ecg .inv,#ecg .vo{opacity:1;filter:none;transition:text-shadow .5s ease,transform .5s ease;font:400 clamp(17px,2.6vw,22px)/2 "Song Myung",serif;letter-spacing:.1em;color:#c8102e;text-shadow:0 0 6px rgba(200,16,46,.55),0 0 20px rgba(110,0,18,.6)}
-#ecg .vo.th,#ecg .inv.th{transition:text-shadow .06s,transform .06s;transform:scale(1.025);text-shadow:0 0 4px #ff2a45,0 0 14px rgba(255,30,60,.9),0 0 34px rgba(160,0,24,.9)}
-#ecg .vo.th{transform:scale(1.025)}
+#ecg .vo.th,#ecg .inv.th{transition:text-shadow .12s;text-shadow:0 0 6px rgba(220,30,56,.75),0 0 22px rgba(130,0,22,.75)}
+#ecg .vo.flat .dz{transition-delay:0s}
+#ecg .vo.quick .dz{transition-duration:.25s}
+#ecg .vo.off .dz{transition-duration:1s}
 #ecg .vo{transform-origin:50% 50%}
 #ecg .hd{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #ecg .hd .col{position:relative;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:22px}
@@ -216,6 +218,8 @@ body.locked{overflow:hidden}
 #ecg .hd.on .k i{opacity:1;filter:blur(0);transform:none}
 #ecg .hd .h{writing-mode:vertical-rl;margin-top:clamp(40px,7vh,70px);font:400 clamp(13px,2vh,16px) "Song Myung",serif;letter-spacing:1.1em;color:#c8102e}
 #ecg .hd .h .dz{transition-duration:1.4s}
+#ecg .hd .h,#ecg .hd .ring,#ecg .hd .ash{opacity:0;transition:opacity 1.2s ease}
+#ecg .hd.on .h,#ecg .hd.on .ring,#ecg .hd.on .ash{opacity:1}
 #ecg .hd .seal{position:absolute;left:-46px;bottom:6px;width:38px;height:38px;display:grid;place-items:center;writing-mode:vertical-rl;font:400 13px/1 "Noto Serif KR","Noto Serif CJK KR",serif;letter-spacing:.1em;color:#0b0507;background:#b3122c;border-radius:3px;box-shadow:inset 0 0 0 2px #b3122c,inset 0 0 0 3px rgba(0,0,0,.35);opacity:0;transform:scale(1.8) rotate(-8deg);transition:opacity .25s ease 3.4s,transform .35s cubic-bezier(.3,1.6,.5,1) 3.4s}
 #ecg .hd.on .seal{opacity:.92;transform:scale(1) rotate(-4deg)}
 #ecg .hd .ring{position:absolute;left:50%;top:50%;width:min(78vmin,520px);height:min(78vmin,520px);transform:translate(-50%,-50%) rotate(-90deg);fill:none;stroke:rgba(200,16,46,.55);stroke-width:.25;stroke-dasharray:302;stroke-dashoffset:302;transition:stroke-dashoffset 4.5s cubic-bezier(.4,0,.2,1) .3s}
@@ -226,7 +230,8 @@ body.locked{overflow:hidden}
 @keyframes ash{0%{opacity:0;transform:translate(0,0)}15%{opacity:.8}100%{opacity:0;transform:translate(-30px,105vh)}}
 #ecg .hd.out{opacity:0;filter:blur(10px);transform:scale(1.04);transition:opacity 1.6s ease,filter 1.6s ease,transform 1.8s ease}
 .dz{opacity:0;filter:blur(5px);transition:opacity .9s ease var(--d,0s),filter 1s ease var(--d,0s)}
-.on>.dz,.on .dz,header.hero .fig,header.hero .moon,header.hero .vt{transition:opacity 2.4s ease .3s}
+header.hero .fig,header.hero .moon,header.hero .vt{transition:opacity 2.4s ease .3s}
+.on>.dz,.on .dz{opacity:1;filter:none}
 body.pre header.hero .fig,body.pre header.hero .moon,body.pre header.hero .vt{opacity:0}
 body.hero header .dz,body.hero .hmeta .dz{opacity:1;filter:none}
 #ecg .off .dz{opacity:0;filter:blur(5px)}
@@ -353,7 +358,7 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
   setTimeout(()=>load.classList.add('swap'),1000);
   const lz=document.querySelector('.zapper');const lzi=setInterval(()=>{lz.classList.remove('zap');void lz.offsetWidth;lz.classList.add('zap')},500);setTimeout(()=>clearInterval(lzi),2000);
   };
-  const dz=(el,spread)=>{const sp=spread||1.2;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){if(/\s/.test(ch)){f.append(ch);continue}const s=document.createElement('span');s.className='dz';s.textContent=ch;s.style.setProperty('--d',(Math.random()*sp).toFixed(2)+'s');f.append(s)}c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el);return el};
+  const dz=(el,spread,seq)=>{const sp=spread||1.2;let k=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){if(/\s/.test(ch)){f.append(ch);continue}const s=document.createElement('span');s.className='dz';s.textContent=ch;s.style.setProperty('--d',(seq?k++*seq+Math.random()*.12:Math.random()*sp).toFixed(2)+'s');f.append(s)}c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el);return el};
   document.querySelectorAll('header .catch,header .quote,header .names>div,header .tag,.hmeta').forEach(el=>dz(el,1.6));
   const startHero=()=>{load.remove();document.body.classList.remove('locked');scrollTo(0,0);requestAnimationFrame(()=>{document.body.classList.remove('pre');document.body.classList.add('hero')})};
   /* ECG intro: invitation, monitor line, voice, flatline */
@@ -403,18 +408,22 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
       lastT=t;requestAnimationFrame(draw)};
     /* voice lines: dissolve in, hold 2s, dissolve out; a tap skips */
     let gap=.75,target=.75;const TEMPO=[.66,.55,.42,.32];
-    let li=-1,lineTimer=null,skipArmed=false;
+    let li=0,lineTimer=null,skipArmed=false;
     const FADE=1700;
-    const nextLine=()=>{
+    const show=()=>{
+      if(li>=LINES.length){finish();return}
+      vo.classList.remove('flat','quick','off','on');vo.textContent=LINES[li];dz(vo,0,.045);target=TEMPO[li];
+      const n=LINES[li].replace(/\s/g,'').length;
+      void vo.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>vo.classList.add('on')));
+      skipArmed=false;setTimeout(()=>{skipArmed=true},300);
+      lineTimer=setTimeout(hide,(n*.045+1.1+2)*1000)};
+    const hide=()=>{
       clearTimeout(lineTimer);skipArmed=false;
-      if(li>=0){vo.classList.remove('on');vo.classList.add('off')}
-      li++;
-      lineTimer=setTimeout(()=>{
-        if(li>=LINES.length){finish();return}
-        vo.classList.remove('off');vo.textContent=LINES[li];dz(vo,1.1);void vo.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>vo.classList.add('on')));target=TEMPO[li];
-        setTimeout(()=>{skipArmed=true},400);
-        lineTimer=setTimeout(nextLine,FADE+2000)},li===0?0:FADE)};
-    const tapSkip=ev=>{if(mode!=='loop'||!skipArmed)return;const t=now(),lb=beats[beats.length-1]||0;if(t-lb>.22){beats.push(t);amp.push(1.15);thump(t+off+.01,1);beep(t+off+.03,.1,.1);pulse(t);nextLoop=Math.max(nextLoop,t+gap)}nextLine()};
+      vo.classList.add('flat','quick');
+      lineTimer=setTimeout(()=>{vo.classList.remove('quick','on');vo.classList.add('off');
+        lineTimer=setTimeout(()=>{li++;show()},1000)},650)};
+    const nextLine=()=>{li=0;show()};
+    const tapSkip=ev=>{if(mode!=='loop'||!skipArmed)return;const t=now(),lb=beats[beats.length-1]||0;if(t-lb>.22){beats.push(t);amp.push(1.15);thump(t+off+.01,1);beep(t+off+.03,.1,.1);pulse(t);nextLoop=Math.max(nextLoop,t+gap)}hide()};
     ov.addEventListener('click',tapSkip);
     /* after the voice: speeding, tangling, flatline */
     const finish=()=>{
