@@ -203,20 +203,18 @@ body.locked{overflow:hidden}
 #ecg .inv,#ecg .vo{position:absolute;left:0;right:0;margin:0;padding:0 9vw;text-align:center;font:300 clamp(15px,2.2vw,19px)/2 "Hahmlet",serif;color:#e0344f;letter-spacing:.06em;opacity:0;filter:blur(6px);transition:opacity 1.2s ease,filter 1.2s ease;pointer-events:none}
 #ecg .inv{top:50%;transform:translateY(-50%)}
 #ecg .vo{top:22%}
-#ecg .inv.on,#ecg .vo.on{opacity:1;filter:blur(0)}
-#ecg .inv.off{opacity:0;filter:blur(6px)}
+#ecg .inv,#ecg .vo{opacity:1;filter:none;transition:none}
 #ecg .hd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
 #ecg .hd .k{font:200 clamp(44px,11vw,96px)/1 "Hahmlet",serif;letter-spacing:.28em;margin-right:-.28em;color:#efe9ea}
-#ecg .hd .k i{font-style:normal;display:inline-block;opacity:0;filter:blur(14px);transform:translateY(10px);transition:opacity 1.6s ease,filter 1.8s ease,transform 1.8s ease;text-shadow:0 0 22px rgba(224,52,79,.45)}
+#ecg .hd .k i{font-style:normal;display:inline-block;opacity:0;filter:blur(14px);transform:translateY(10px);transition:opacity 1.6s ease var(--d,0s),filter 1.8s ease var(--d,0s),transform 1.8s ease var(--d,0s);text-shadow:0 0 22px rgba(224,52,79,.45)}
 #ecg .hd.on .k i{opacity:1;filter:blur(0);transform:none}
+#ecg .hd .h .dz{transition-duration:1.4s}
 #ecg .hd .h{margin-top:18px;font:400 clamp(13px,2.4vw,17px) "Noto Serif CJK KR","Noto Serif KR",serif;letter-spacing:.9em;margin-right:-.9em;color:#e0344f;opacity:0;transition:opacity 2s ease 1.6s}
 #ecg .hd.on .h{opacity:.85}
 #ecg .hd.out{opacity:0;filter:blur(10px);transform:scale(1.04);transition:opacity 1.6s ease,filter 1.6s ease,transform 1.8s ease}
-header>*{transition:opacity 1.6s ease,filter 1.6s ease,transform 1.6s ease}
-body.pre header>*{opacity:0;filter:blur(8px);transform:translateY(12px)}
-body.hero header>:nth-child(2){transition-delay:.35s}
-body.hero header>:nth-child(3){transition-delay:.8s}
-body.hero header>:nth-child(4){transition-delay:1.2s}
+.dz{opacity:0;filter:blur(5px);transition:opacity .9s ease var(--d,0s),filter 1s ease var(--d,0s)}
+.on>.dz,.on .dz,body.hero header .dz{opacity:1;filter:none}
+#ecg .off .dz{opacity:0;filter:blur(5px)}
 </style>
 </head>
 <body>
@@ -315,6 +313,8 @@ body.hero header>:nth-child(4){transition-delay:1.2s}
   setTimeout(()=>load.classList.add('swap'),1000);
   const lz=document.querySelector('.zapper');const lzi=setInterval(()=>{lz.classList.remove('zap');void lz.offsetWidth;lz.classList.add('zap')},500);setTimeout(()=>clearInterval(lzi),2000);
   };
+  const dz=(el,spread)=>{const sp=spread||1.2;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){if(/\s/.test(ch)){f.append(ch);continue}const s=document.createElement('span');s.className='dz';s.textContent=ch;s.style.setProperty('--d',(Math.random()*sp).toFixed(2)+'s');f.append(s)}c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el);return el};
+  document.querySelectorAll('header .catch,header .quote,header .names>div,header .tag').forEach(el=>dz(el,1.6));
   const startHero=()=>{load.remove();document.body.classList.remove('locked');scrollTo(0,0);requestAnimationFrame(()=>{document.body.classList.remove('pre');document.body.classList.add('hero')})};
   /* ECG intro: invitation, monitor line, voice, flatline */
   {
@@ -346,7 +346,7 @@ body.hero header>:nth-child(4){transition-delay:1.2s}
     const draw=()=>{
       if(ended)return;
       const t=now();
-      if(mode==='loop'){while(nextLoop<t+.4){addBeat(nextLoop,1);nextLoop+=.75}}
+      if(mode==='loop'){while(nextLoop<t+.4){const a=accel?1+(.75-gap)*.5:1;addBeat(nextLoop,a);nextLoop+=gap;if(accel)gap=Math.max(.3,gap*.93)}}
       const steps=Math.max(1,Math.ceil((t-lastT)*240));
       const base=h*.56,A=Math.min(h*.2,120);
       g.lineWidth=1;g.lineJoin='round';g.lineCap='round';
@@ -361,15 +361,16 @@ body.hero header>:nth-child(4){transition-delay:1.2s}
       g.shadowBlur=0;g.fillStyle='rgba(0,0,0,.01)';g.fillRect(0,0,w,h);
       lastT=t;requestAnimationFrame(draw)};
     /* voice lines: dissolve in, hold 2s, dissolve out; a tap skips */
+    let accel=false,gap=.75;
     let li=-1,lineTimer=null,skipArmed=false;
-    const FADE=1200;
+    const FADE=1700;
     const nextLine=()=>{
       clearTimeout(lineTimer);skipArmed=false;
-      if(li>=0){vo.classList.remove('on')}
+      if(li>=0){vo.classList.remove('on');vo.classList.add('off')}
       li++;
       lineTimer=setTimeout(()=>{
         if(li>=LINES.length){finish();return}
-        vo.textContent=LINES[li];void vo.offsetWidth;vo.classList.add('on');
+        vo.classList.remove('off');vo.textContent=LINES[li];dz(vo,1.1);void vo.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>vo.classList.add('on')));if(li===2)accel=true;
         setTimeout(()=>{skipArmed=true},400);
         lineTimer=setTimeout(nextLine,FADE+2000)},li===0?0:FADE)};
     const tapSkip=ev=>{if(mode!=='loop'||!skipArmed)return;nextLine()};
@@ -377,14 +378,14 @@ body.hero header>:nth-child(4){transition-delay:1.2s}
     /* after the voice: speeding, tangling, flatline */
     const finish=()=>{
       if(mode!=='loop')return;mode='run';
-      const gaps=[.62,.52,.44,.38,.33,.3,.28,.26,.5,.22,.7,.3,.95,1.3,1.7];
-      const vols=[1,1,1.05,1.1,1.1,1.15,1.2,1.2,.8,1.2,.6,.7,.5,.35,.22];
+      const gaps=[.28,.26,.24,.5,.22,.7,.3,.95,1.3,1.7];
+      const vols=[1.2,1.2,1.25,.8,1.2,.6,.7,.5,.35,.22];
       let t=Math.max(nextLoop,now()+.2);
       gaps.forEach((gp,i)=>{addBeat(t,vols[i]);t+=gp});
       flatAt=t;beep(t+off,3.2,.13);
       const at=s=>(t-now()+s)*1000;
       setTimeout(()=>{cv.style.opacity='0'},at(3.4));
-      hd.querySelectorAll('.k i').forEach((el,i)=>el.style.transitionDelay=(i*.38)+'s');
+      hd.querySelectorAll('.k i').forEach(el=>el.style.setProperty('--d',(Math.random()*1.4).toFixed(2)+'s'));dz(hd.querySelector('.h'),1.4);
       setTimeout(()=>{ended=true;hd.classList.add('on')},at(4.8));
       setTimeout(()=>hd.classList.add('out'),at(10));
       setTimeout(()=>{ov.classList.add('gone');startHero();
@@ -392,7 +393,7 @@ body.hero header>:nth-child(4){transition-delay:1.2s}
         setTimeout(()=>ov.remove(),1400)},at(11.4))};
     /* the invitation: wait for a hand */
     const begin=()=>{
-      inv.classList.add('off');
+      inv.classList.remove('on');inv.classList.add('off');
       setTimeout(()=>{
         t0=lastT=now();nextLoop=t0+.5;mode='loop';cv.classList.add('on');requestAnimationFrame(draw);
         setTimeout(nextLine,2600)},1400)};
@@ -406,7 +407,7 @@ body.hero header>:nth-child(4){transition-delay:1.2s}
       }catch(e){}
       begin()};
     evs.forEach(n=>document.addEventListener(n,touch,true));
-    requestAnimationFrame(()=>inv.classList.add('on'));
+    dz(inv,1.4);requestAnimationFrame(()=>requestAnimationFrame(()=>inv.classList.add('on')));
     const auto=setTimeout(()=>{evs.forEach(n=>document.removeEventListener(n,touch,true));begin()},12000);
   }
   const gl=[...document.querySelectorAll('main .glitch')];
