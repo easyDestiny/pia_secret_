@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300&text=%E9%82%AF%E9%84%B2%E4%B9%8B%E5%A4%A2&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Hahmlet:wght@200;300;500&family=Gowun+Batang&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Hahmlet:wght@200;300;500&family=Gowun+Batang&family=Song+Myung&display=swap" rel="stylesheet">
 <style>
 /* VOICE hushed, secret, a little cruel
    IDEA a sealed dossier opened at night: the public face on the front of a card, the vampire on its back
@@ -204,7 +204,10 @@ body.locked{overflow:hidden}
 #ecg .inv,#ecg .vo{position:absolute;left:0;right:0;margin:0;padding:0 9vw;text-align:center;font:300 clamp(15px,2.2vw,19px)/2 "Hahmlet",serif;color:#e0344f;letter-spacing:.06em;opacity:0;filter:blur(6px);transition:opacity 1.2s ease,filter 1.2s ease;pointer-events:none}
 #ecg .inv{top:50%;transform:translateY(-50%)}
 #ecg .vo{top:22%}
-#ecg .inv,#ecg .vo{opacity:1;filter:none;transition:none}
+#ecg .inv,#ecg .vo{opacity:1;filter:none;transition:text-shadow .5s ease,transform .5s ease;font:400 clamp(17px,2.6vw,22px)/2 "Song Myung",serif;letter-spacing:.1em;color:#c8102e;text-shadow:0 0 6px rgba(200,16,46,.55),0 0 20px rgba(110,0,18,.6)}
+#ecg .vo.th,#ecg .inv.th{transition:text-shadow .06s,transform .06s;transform:scale(1.025);text-shadow:0 0 4px #ff2a45,0 0 14px rgba(255,30,60,.9),0 0 34px rgba(160,0,24,.9)}
+#ecg .vo.th{transform:scale(1.025)}
+#ecg .vo{transform-origin:50% 50%}
 #ecg .hd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
 #ecg .hd .k{font:300 clamp(46px,12vw,100px)/1 "Noto Serif KR","Noto Serif CJK KR",serif;letter-spacing:.22em;margin-right:-.22em;color:#efe9ea}
 #ecg .hd .k i{font-style:normal;display:inline-block;opacity:0;filter:blur(14px);transform:translateY(10px);transition:opacity 1.6s ease var(--d,0s),filter 1.8s ease var(--d,0s),transform 1.8s ease var(--d,0s);text-shadow:0 0 22px rgba(224,52,79,.45)}
@@ -342,12 +345,13 @@ body.locked{overflow:hidden}
     const yAt=t=>{let v=0;for(let i=beats.length-1;i>=0;i--){const d=t-beats[i];if(d>.5)break;if(d>-.2)v+=wave(d)*amp[i]}return v};
     const beep=(at,dur,vol)=>{if(!ac)return;const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=1000;v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(vol,at+.01);v.gain.setValueAtTime(vol,at+dur-.03);v.gain.linearRampToValueAtTime(0,at+dur);o.connect(v).connect(ac.destination);o.start(at);o.stop(at+dur+.05)};
     const thump=(at,vol)=>{if(!ac||!buf)return;const s=ac.createBufferSource(),v=ac.createGain();s.buffer=buf;v.gain.value=vol;s.connect(v).connect(ac.destination);s.start(at)};
-    const addBeat=(t,a)=>{beats.push(t);amp.push(a);thump(t+off,Math.min(1,a));beep(t+off+.03,.1,.09*a)};
+    const pulse=t=>setTimeout(()=>{[vo,inv].forEach(e=>{e.classList.add('th');setTimeout(()=>e.classList.remove('th'),140)})},Math.max(0,(t+.04-now())*1000));
+    const addBeat=(t,a)=>{beats.push(t);amp.push(a);thump(t+off,Math.min(1,a));beep(t+off+.03,.1,.09*a);if(!ended)pulse(t)};
     const span=3.2;
     const draw=()=>{
       if(ended)return;
       const t=now();
-      if(mode==='loop'){while(nextLoop<t+.4){const a=accel?1+(.75-gap)*.5:1;addBeat(nextLoop,a);nextLoop+=gap;if(accel)gap=Math.max(.3,gap*.93)}}
+      if(mode==='loop'){while(nextLoop<t+.4){const a=1+(.75-gap)*.55;addBeat(nextLoop,a);nextLoop+=gap;gap+=(target-gap)*.45}}
       const steps=Math.max(1,Math.ceil((t-lastT)*240));
       const base=h*.56,A=Math.min(h*.2,120);
       g.lineWidth=1;g.lineJoin='round';g.lineCap='round';
@@ -362,7 +366,7 @@ body.locked{overflow:hidden}
       g.shadowBlur=0;g.fillStyle='rgba(0,0,0,.01)';g.fillRect(0,0,w,h);
       lastT=t;requestAnimationFrame(draw)};
     /* voice lines: dissolve in, hold 2s, dissolve out; a tap skips */
-    let accel=false,gap=.75;
+    let gap=.75,target=.75;const TEMPO=[.66,.55,.42,.32];
     let li=-1,lineTimer=null,skipArmed=false;
     const FADE=1700;
     const nextLine=()=>{
@@ -371,10 +375,10 @@ body.locked{overflow:hidden}
       li++;
       lineTimer=setTimeout(()=>{
         if(li>=LINES.length){finish();return}
-        vo.classList.remove('off');vo.textContent=LINES[li];dz(vo,1.1);void vo.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>vo.classList.add('on')));if(li===2)accel=true;
+        vo.classList.remove('off');vo.textContent=LINES[li];dz(vo,1.1);void vo.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>vo.classList.add('on')));target=TEMPO[li];
         setTimeout(()=>{skipArmed=true},400);
         lineTimer=setTimeout(nextLine,FADE+2000)},li===0?0:FADE)};
-    const tapSkip=ev=>{if(mode!=='loop'||!skipArmed)return;nextLine()};
+    const tapSkip=ev=>{if(mode!=='loop'||!skipArmed)return;const t=now(),lb=beats[beats.length-1]||0;if(t-lb>.22){beats.push(t);amp.push(1.15);thump(t+off+.01,1);beep(t+off+.03,.1,.1);pulse(t);nextLoop=Math.max(nextLoop,t+gap)}nextLine()};
     ov.addEventListener('click',tapSkip);
     /* after the voice: speeding, tangling, flatline */
     const finish=()=>{
