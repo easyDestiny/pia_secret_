@@ -464,7 +464,7 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
     let bgmStarted=false;
     const startBgm=()=>{if(bgmStarted||!ac||!bgmEl.getAttribute('src'))return;bgmStarted=true;
       try{const src=ac.createMediaElementSource(bgmEl),gn=ac.createGain();src.connect(gn).connect(ac.destination);gn.gain.setValueAtTime(0,ac.currentTime);gn.gain.linearRampToValueAtTime(1,ac.currentTime+6)}catch(e){}
-      bgmEl.currentTime=0;bgmEl.play().catch(()=>{})};
+      bgmEl.pause();bgmEl.currentTime=0;bgmEl.muted=false;bgmEl.play().catch(()=>{})};
     const finish=()=>{
       if(mode!=='loop')return;mode='run';
       const gaps=[.28,.26,.24,.5,.22,.7,.3,.95,1.3,1.7];
@@ -492,7 +492,7 @@ header.hero{position:relative;min-height:100svh;margin:0 calc(-1*max(5vw,18px));
       try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();off=ac.currentTime-now();
         const b=atob(LUB.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
         ac.decodeAudioData(u.buffer,d=>{buf=d},()=>{});
-        bgmEl.play().then(()=>bgmEl.pause()).catch(()=>{});
+        bgmEl.muted=true;bgmEl.play().then(()=>{bgmEl.pause();bgmEl.currentTime=0}).catch(()=>{});
       }catch(e){}
       begin()};
     evs.forEach(n=>document.addEventListener(n,touch,true));
